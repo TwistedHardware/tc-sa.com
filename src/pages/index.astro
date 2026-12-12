@@ -1,17 +1,104 @@
 ---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NoteCard from '../components/NoteCard.astro';
+import PgpBlock from '../components/PgpBlock.astro';
+import { profile } from '../data/profile';
 
+const allNotes = await getCollection('notes', ({ data }) => !data.draft);
+const recentNotes = allNotes
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 4);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <section class="identity-block">
+    <div class="identity-text">
+      <h1>{profile.name}</h1>
+      <p class="identity-tagline">{profile.tagline}</p>
+      <div class="identity-meta">
+        <div>{profile.availability}</div>
+        <div>
+          Contact: <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </div>
+        <div>
+          PGP: <a href="#pgp"><code>{profile.pgpFingerprint}</code></a>
+        </div>
+      </div>
+    </div>
+
+    {profile.avatar && (
+      <div class="identity-photo">
+        <img src={profile.avatar} alt={profile.name} width="112" height="112" />
+      </div>
+    )}
+  </section>
+
+  <section>
+    {profile.intro.map((paragraph) => (
+      <p>{paragraph}</p>
+    ))}
+  </section>
+
+  <section>
+    <h2>Technical Focus</h2>
+    <div class="focus-grid">
+      {profile.focusAreas.map((area) => (
+        <div class="focus-item">
+          <h3>{area.title}</h3>
+          <p>{area.detail}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>Selected Systems &amp; Ventures</h2>
+    <ul class="venture-list">
+      {profile.ventures.map((v) => (
+        <li class="venture-item">
+          <div class="venture-head">
+            <div>
+              <strong>{v.name}</strong>
+              <span class="venture-role"> — {v.role}</span>
+            </div>
+            <span class="venture-period">{v.period}</span>
+          </div>
+          <p class="venture-desc">{v.description}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Open Source &amp; Community</h2>
+    <ul>
+      {profile.openSourceAndCommunity.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  </section>
+
+  {recentNotes.length > 0 && (
+    <section>
+      <h2>Recent Notes</h2>
+      <div>
+        {recentNotes.map((note) => (
+          <NoteCard note={note} showSummary={false} />
+        ))}
+      </div>
+      <p style="margin-top: 0.85rem; font-size: 0.9rem;">
+        <a href="/notes">All notes →</a>
+      </p>
+    </section>
+  )}
+
+  <section id="pgp">
+    <h2>Cryptographic Identity</h2>
+    <p>
+      Verify signed communications or encrypt sensitive correspondence using my PGP public key below,
+      or fetch it directly via <code>curl -s https://{profile.domain}{profile.pgpPath}</code>.
+    </p>
+    <PgpBlock />
+  </section>
+</BaseLayout>

@@ -1,0 +1,37 @@
+tc-sa.com/
+├── astro.config.mjs                 # Static output configuration (output: 'static')
+├── package.json
+├── tsconfig.json
+│
+├── public/
+│   ├── pgp.txt                      # Raw ASCII-armored PGP public key (curl-friendly)
+│   ├── .well-known/
+│   │   └── security.txt             # Standard security contact & PGP key pointer
+│   └── admin/
+│       ├── index.html               # Sveltia CMS entry point (loads Sveltia script)
+│       └── config.yml               # Sveltia Git backend & "notes" collection schema
+│
+└── src/
+    ├── content.config.ts            # Astro Content Collection schema for "notes" (Zod validation)
+    │
+    ├── data/
+    │   └── profile.ts               # Centralized static data (bio, focus areas, systems/ventures, links, PGP fingerprint)
+    │
+    ├── styles/
+    │   └── global.css               # Clean "technical monograph" typography, CSS variables, light/dark support
+    │
+    ├── layouts/
+    │   ├── BaseLayout.astro         # Shared <head>, meta/OG tags, top nav, footer, zero bloat
+    │   └── NoteLayout.astro         # Article wrapper for individual notes (title, date, tags, X thread link)
+    │
+    ├── components/
+    │   ├── Header.astro             # Minimal top bar (Name / tc-sa.com + Notes, PGP, Socials)
+    │   ├── Footer.astro             # Copyright, a.rasheed@tc-sa.com, PGP fingerprint
+    │   ├── NoteCard.astro           # Reusable row item (Date, Title, Tags, Summary) for Home & /notes
+    │   └── PgpBlock.astro           # Styled PGP key display with copy-to-clipboard & /pgp.txt link
+    │
+    └── pages/
+        ├── index.astro              # Static Homepage (Identity, Focus Areas, Systems & Ventures, Latest Notes, PGP)
+        └── notes/
+            ├── index.astro          # Chronological archive of all published notes (filters out draft: true)
+            └── [slug].astro         # Dynamic static route generating /notes/<slug> for each Markdown file

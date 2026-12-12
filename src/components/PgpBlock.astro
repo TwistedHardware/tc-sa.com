@@ -1,0 +1,47 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { profile } from '../data/profile';
+
+let pgpKey = '-----BEGIN PGP PUBLIC KEY BLOCK-----\nPaste your public key into public/pgp.txt\n-----END PGP PUBLIC KEY BLOCK-----';
+try {
+  const filePath = path.join(process.cwd(), 'public', 'pgp.txt');
+  const content = fs.readFileSync(filePath, 'utf-8').trim();
+  if (content.length > 0) {
+    pgpKey = content;
+  }
+} catch {
+  // Fallback if public/pgp.txt is not yet populated
+}
+---
+
+<div class="pgp-box">
+  <div class="pgp-toolbar">
+    <span>Fingerprint: <code>{profile.pgpFingerprint}</code></span>
+    <div>
+      <button type="button" class="btn-plain" id="copy-pgp-btn">Copy key</button>
+      {' '}
+      <a href={profile.pgpPath}>Raw (/pgp.txt)</a>
+    </div>
+  </div>
+  <pre class="pgp-key-pre" id="pgp-key-content">{pgpKey}</pre>
+</div>
+
+<script>
+  const btn = document.getElementById('copy-pgp-btn');
+  const keyEl = document.getElementById('pgp-key-content');
+  if (btn && keyEl) {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(keyEl.textContent || '');
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.textContent = orig;
+        }, 1800);
+      } catch {
+        btn.textContent = 'Select & Ctrl+C';
+      }
+    });
+  }
+</script>

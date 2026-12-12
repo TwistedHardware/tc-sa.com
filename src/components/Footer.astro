@@ -1,0 +1,13 @@
+---
+import { profile } from '../data/profile';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <span>© {year} {profile.name}</span>
+  <span>
+    <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    {' · '}
+    <a href={profile.pgpPath}>pgp.txt</a>
+  </span>
+</footer>

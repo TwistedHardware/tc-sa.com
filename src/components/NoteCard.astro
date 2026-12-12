@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  note: CollectionEntry<'notes'>;
+  showSummary?: boolean;
+}
+
+const { note, showSummary = true } = Astro.props;
+const formattedDate = note.data.date.toISOString().split('T')[0];
+---
+
+<article class="note-row">
+  <div class="note-row-top">
+    <time class="note-date" datetime={formattedDate}>{formattedDate}</time>
+    <a href={`/notes/${note.id}`} class="note-title">{note.data.title}</a>
+  </div>
+  {showSummary && <p class="note-summary">{note.data.summary}</p>}
+  {showSummary && note.data.tags.length > 0 && (
+    <div class="tag-list">
+      {note.data.tags.map((tag) => (
+        <span class="tag">{tag}</span>
+      ))}
+    </div>
+  )}
+</article>

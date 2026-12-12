@@ -1,0 +1,4 @@
+Contact: mailto:a.rasheed@tc-sa.com
+Encryption: https://tc-sa.com/pgp.txt
+Canonical: https://tc-sa.com/.well-known/security.txt
+Preferred-Languages: en, ar
